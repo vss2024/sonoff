@@ -93,7 +93,13 @@ String readPingTarget() {
   char buf[65]; memset(buf, 0, sizeof(buf));
   for (int i = 0; i < 64; i++) buf[i] = EEPROM.read(PING_ADDR + i);
   EEPROM.end();
-  String s = String(buf);
+  String s = "";
+  for (int i = 0; i < 64; i++) {
+    char c = buf[i];
+    if (c == 0) break;
+    if (c < 32 || c > 126) break; // мусор (0xFF) — обрываем
+    s += c;
+  }
   if (s.length() == 0) return "87.250.250.242"; // дефолт
   return s;
 }
@@ -401,8 +407,8 @@ void handleStatus() {
 void handleSettings() {
   String html = SETTINGS_HTML;
   html.replace("%DELAY%", String(readStartDelay()));
-  server.send(200, "text/html; charset=utf-8", html);
   html.replace("%PING%", PING_TARGET);
+  server.send(200, "text/html; charset=utf-8", html);
 }
 
 void handleSaveSettings() {
